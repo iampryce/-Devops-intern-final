@@ -1,0 +1,100 @@
+Grafana Loki Setup — devops-intern-final
+==========================================
+
+This sets up a local Loki + Promtail + Grafana stack to collect logs
+from the "hello" container/Nomad job and view them in Grafana.
+
+1. Run Loki, Promtail, and Grafana locally with Docker
+--------------------------------------------------------
+Create a docker-compose.yml (e.g. in monitoring/) with:
+
+  version: "3"
+  services:
+    loki:
+      image: grafana/loki:2.9.0
+      ports:
+        - "3100:3100"
+      command: -config.file=/etc/loki/local-config.yaml
+
+    promtail:
+      image: grafana/promtail:2.9.0
+      volumes:
+        - /var/lib/docker/containers:/var/lib/docker/containers:ro
+        - /var/run/docker.sock:/var/run/docker.sock
+        - ./promtail-config.yaml:/etc/promtail/config.yml
+      command: -config.file=/etc/promtail/config.yml
+      depends_on:
+        - loki
+
+    grafana:
+      image: grafana/grafana:latest
+      ports:
+        - "3000:3000"
+      depends_on:
+        - loki
+
+Start the stack:
+
+  docker compose up -d
+
+2. Configure Promtail to scrape Docker container logs
+--------------------------------------------------------
+promtail-config.yaml (referenced above):
+
+  server:
+    http_listen_port: 9080
+
+  positions:
+    filename: /tmp/positions.yaml
+
+  clients:
+    - url: http://loki:3100/loki/api/v1/push
+
+  scrape_configs:
+    - job_name: docker
+      docker_sd_configs:
+        - host: unix:///var/run/docker.sock
+          refresh_interval: 5s
+      relabel_configs:
+        - source_labels: [__meta_docker_container_name]
+          target_label: container
+
+This causes any container started by Docker (including the "hello"
+container built from the project's Dockerfile) to have its stdout/stderr
+logs shipped to Loki automatically.
+
+3. Forwarding Nomad job logs to Loki
+--------------------------------------------------------
+Nomad tasks using the docker driver already write logs via the Docker
+json-file logging driver (see nomad/hello.nomad — logging.type =
+"json-file"), so Promtail's docker_sd_configs scrape picks those up the
+same way as any other container.
+
+Alternatively, for a Nomad-native approach, run Promtail as a Nomad
+system job so one instance runs on every client node, scraping
+/alloc/logs/*.std{out,err}.0 from each allocation's log directory and
+pushing to the same Loki client URL above.
+
+4. Add Loki as a data source in Grafana
+--------------------------------------------------------
+  - Open Grafana at http://localhost:3000 (default admin/admin)
+  - Go to Connections > Data sources > Add data source > Loki
+  - URL: http://loki:3100
+  - Save & test
+
+5. Viewing logs
+--------------------------------------------------------
+In Grafana Explore, select the Loki data source and query:
+
+  {container="hello"}
+
+or, if using the Nomad system-job approach:
+
+  {job="nomad", task="hello"}
+
+You should see "Hello, DevOps!" entries each time the container/task runs.
+
+Logs can also be queried directly via the Loki HTTP API without Grafana:
+
+  curl -G -s "http://localhost:3100/loki/api/v1/query_range" \
+    --data-urlencode 'query={container="hello"}' | jq
