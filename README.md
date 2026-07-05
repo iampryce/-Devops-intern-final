@@ -12,7 +12,7 @@ deployment -> log monitoring with Grafana Loki.
 ## 1. Git & GitHub
 
 `hello.py` prints "Hello, DevOps!" and is tracked in this repo.
-
+![alt text](Intital_commit.png)
 ## 2. Linux & Shell Scripting
 
 `scripts/sysinfo.sh` prints the current user, current date, and disk usage.
@@ -23,17 +23,21 @@ Run it with:
 chmod +x scripts/sysinfo.sh
 ./scripts/sysinfo.sh
 ```
+![alt text](task-2.png)
 
 ## 3. Docker
 
-Build and run the image locally:
+Build the image locally:
 
 ```bash
 docker build -t devops-intern-final .
-docker run --rm devops-intern-final
 ```
 
-Expected output: `Hello, DevOps!`
+```bash
+docker run devops-intern-final
+```
+
+![alt text](container-running.png)
 
 ## 4. CI/CD with GitHub Actions
 

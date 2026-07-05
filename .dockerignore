@@ -1,0 +1,11 @@
+.git
+.github
+*.png
+*.md
+scripts/
+nomad/
+monitoring/
+mlflow/
+__pycache__/
+*.pyc
+.venv/
