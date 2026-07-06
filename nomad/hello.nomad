@@ -10,8 +10,8 @@ job "hello" {
 
       config {
         image   = "devops-intern-final:v1"
-        command = "python"
-        args    = ["hello.py"]
+        command = "sh"
+        args    = ["-c", "python hello.py && tail -f /dev/null"]
 
         logging {
           type = "json-file"
