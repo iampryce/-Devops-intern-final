@@ -24,8 +24,9 @@ job "hello" {
       }
 
       service {
-        name = "hello-devops"
-        tags = ["devops-intern-final"]
+        name     = "hello-devops"
+        tags     = ["devops-intern-final"]
+        provider = "nomad"
       }
     }
   }

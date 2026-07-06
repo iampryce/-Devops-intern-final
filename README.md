@@ -32,12 +32,12 @@ Build the image locally:
 ```bash
 docker build -t devops-intern-final .
 ```
-
+![alt text](docker-build-1.png)
 ```bash
 docker run devops-intern-final
 ```
+![alt text](docker-run.png)
 
-![alt text](container-running.png)
 
 ## 4. CI/CD with GitHub Actions
 
