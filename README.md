@@ -125,4 +125,5 @@ mlflow ui --host 0.0.0.0 --port 5000 --allowed-hosts "*" --cors-allowed-origins 
 Then open `http://<server-ip>:5000` (port 5000 opened in the security group)
 to view the logged run under the "Default" experiment.
 
-![ml-flow](screenshots\mlflow.png)
+
+![alt text](mlflow.png)
