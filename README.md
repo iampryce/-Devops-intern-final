@@ -42,18 +42,39 @@ docker run devops-intern-final
 ## 4. CI/CD with GitHub Actions
 
 `.github/workflows/ci.yml` runs `hello.py` on every push using
-`actions/setup-python`. The status badge at the top of this README reflects
-the latest run.
+![alt text](github-actions.png)
 
 ## 5. Nomad Deployment
 
-`nomad/hello.nomad` deploys the container as a minimal `service` job (100 MHz
-CPU / 64 MB memory).
+`nomad/hello.nomad` deploys the `devops-intern-final:latest` Docker image as
+a minimal `service` job (100 MHz CPU / 64 MB memory), deployed on a cloud
+server instance.
+
+Docker and Nomad are installed on the server following the official
+installation pages:
+
+- Docker: https://docs.docker.com/engine/install/ubuntu/
+- Nomad: https://developer.hashicorp.com/nomad/install
+
+Setup on the server:
+
+```bash
+sudo usermod -aG docker $USER
+git clone https://github.com/imapryce/devops-intern-final.git
+cd devops-intern-final
+docker build -t devops-intern-final .
+nomad agent -dev &
+```
+
+Run and check the job:
 
 ```bash
 nomad job run nomad/hello.nomad
 nomad job status hello
+nomad alloc logs <alloc-id>
 ```
+
+![alt text](task-5.png)
 
 ## 6. Monitoring with Grafana Loki
 

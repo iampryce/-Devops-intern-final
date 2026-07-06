@@ -9,7 +9,7 @@ job "hello" {
       driver = "docker"
 
       config {
-        image   = "imapryce/devops-intern-final:latest"
+        image   = "devops-intern-final:latest"
         command = "python"
         args    = ["hello.py"]
 
