@@ -1,5 +1,6 @@
 # devops-intern-final
 
+![CI](https://github.com/iampryce/Devops-intern-final/actions/workflows/ci.yml/badge.svg)
 
 **Name:** Oluwatobi Ogundimu
 **Date:** 2026-07-05
@@ -12,7 +13,7 @@ deployment -> log monitoring with Grafana Loki.
 ## 1. Git & GitHub
 
 `hello.py` prints "Hello, DevOps!" and is tracked in this repo.
-![alt text](Intital_commit.png)
+![alt text](screenshots/Intital_commit.png)
 ## 2. Linux & Shell Scripting
 
 `scripts/sysinfo.sh` prints the current user, current date, and disk usage.
@@ -23,7 +24,7 @@ Run it with:
 chmod +x scripts/sysinfo.sh
 ./scripts/sysinfo.sh
 ```
-![alt text](task-2.png)
+![alt text](screenshots/task-2.png)
 
 ## 3. Docker
 
@@ -32,21 +33,21 @@ Build the image locally:
 ```bash
 docker build -t devops-intern-final .
 ```
-![alt text](docker-build-1.png)
+![alt text](screenshots/docker-build-1.png)
 ```bash
 docker run devops-intern-final
 ```
-![alt text](docker-run.png)
+![alt text](screenshots/docker-run.png)
 
 
 ## 4. CI/CD with GitHub Actions
 
 `.github/workflows/ci.yml` runs `hello.py` on every push using
-![alt text](github-actions.png)
+![alt text](screenshots/github-actions.png)
 
 ## 5. Nomad Deployment
 
-`nomad/hello.nomad` deploys the `devops-intern-final:latest` Docker image as
+`nomad/hello.nomad` deploys the `devops-intern-final:v1` Docker image as
 a minimal `service` job (100 MHz CPU / 64 MB memory), deployed on a cloud
 server instance.
 
@@ -60,9 +61,9 @@ Setup on the server:
 
 ```bash
 sudo usermod -aG docker $USER
-git clone https://github.com/imapryce/devops-intern-final.git
-cd devops-intern-final
-docker build -t devops-intern-final .
+git clone https://github.com/iampryce/Devops-intern-final.git
+cd Devops-intern-final
+docker build -t devops-intern-final:v1 .
 nomad agent -dev &
 ```
 
@@ -74,7 +75,9 @@ nomad job status hello
 nomad alloc logs <alloc-id>
 ```
 
-![alt text](task-5.png)
+![alt text](screenshots/nomad-job-run.png)
+
+
 
 ## 6. Monitoring with Grafana Loki
 
