@@ -1,8 +1,9 @@
 Grafana Loki Setup — devops-intern-final
 ==========================================
 
-This sets up a local Loki + Promtail + Grafana stack to collect logs
-from the "hello" container/Nomad job and view them in Grafana.
+This sets up a Loki + Promtail + Grafana stack (via docker compose, run on
+the same cloud server as the Nomad job) to collect logs from the "hello"
+container and view them in Grafana.
 
 1. Run Loki, Promtail, and Grafana locally with Docker
 --------------------------------------------------------
@@ -77,24 +78,28 @@ pushing to the same Loki client URL above.
 
 4. Add Loki as a data source in Grafana
 --------------------------------------------------------
-  - Open Grafana at http://localhost:3000 (default admin/admin)
+  - Open Grafana at http://<server-public-ip>:3000 (default admin/admin,
+    then set a new password when prompted). Port 3000 must be opened in
+    the server's security group/firewall.
   - Go to Connections > Data sources > Add data source > Loki
-  - URL: http://loki:3100
-  - Save & test
+  - URL: http://loki:3100 (Grafana reaches Loki via the docker-compose
+    service name, not localhost)
+  - Save & test -> should show "Data source successfully connected"
 
 5. Viewing logs
 --------------------------------------------------------
 In Grafana Explore, select the Loki data source and query:
 
-  {container="hello"}
+  {container=~"hello.*"}
 
-or, if using the Nomad system-job approach:
+(a regex match is used because each Nomad allocation creates a container
+with a unique name suffix, e.g. hello-cde8301a-c1d9-81da-b5e7-5c2e3f9c5377)
 
-  {job="nomad", task="hello"}
-
-You should see "Hello, DevOps!" entries each time the container/task runs.
+Confirmed working: this query returned the log line "Hello, DevOps
+Intern!" printed by the container, proving container logs are flowing
+into Loki and are viewable in Grafana.
 
 Logs can also be queried directly via the Loki HTTP API without Grafana:
 
   curl -G -s "http://localhost:3100/loki/api/v1/query_range" \
-    --data-urlencode 'query={container="hello"}' | jq
+    --data-urlencode 'query={container=~"hello.*"}' | jq
